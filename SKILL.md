@@ -1,0 +1,119 @@
+---
+name: weekly-meal-planner
+description: Build a weekly family meal plan from a household calendar, then turn it into a shareable menu, an importable calendar (ICS) file, and shopping lists split by supplier. Use this whenever the user asks for "this week's meal plan", "the meal plan", to "plan meals/dinners", or mentions a planning window (e.g. "Thu-Wed", "Friday to Wednesday") — even if they don't say the word "skill". Also use it when they ask to rejig, swap, or regenerate an existing meal plan and its outputs.
+---
+
+# Weekly Meal Planner
+
+Plan a week of meals for a household, check the calendar to see who is actually eating each meal, then produce three outputs: a shareable menu (e.g. for a messaging app), an ICS calendar file, and shopping lists split by supplier. Designed to cut the daily "what's for dinner" load, reduce food waste, and keep a grocery budget predictable.
+
+This skill is a **template**. Personal details live in the configuration block below — fill it in for your household. Everything else is general logic.
+
+## Configuration (edit this for your household)
+
+```
+HOUSEHOLD
+  members:            e.g. Adult A, Adult B, Child 1, Child 2, Child 3
+  default_cook:       who usually prepares meals
+  pets:               (named only so the skill doesn't plan meals for them)
+
+PLANNING
+  default_window:     e.g. Thursday -> Wednesday
+  meals_per_day:      evening meal always; add weekend lunches / breakfasts as needed
+  fixed_meals:        e.g. a special meal on a particular day of the week
+
+DIET
+  profile:            none | vegetarian | halal | kosher | other (see "Dietary profiles")
+  reducing:           e.g. refined carbs; favouring protein + veg
+  swaps:              e.g. processed snacks -> fruit, hummus, edamame, popcorn
+  likes:              reliable dishes the household enjoys
+  dislikes:           per-person dislikes to avoid
+
+MEAL TIMES (for the ICS file)
+  dinner:             e.g. 17:00-18:00
+  lunch:              e.g. 13:00-14:00
+  breakfast:          only if planned
+
+SUPPLIERS (shopping list is split into one section per supplier)
+  supplier_1:         role + name, e.g. "Butcher"
+  supplier_2:         role + name, e.g. "Deli / specialist"
+  supplier_3:         role + name, e.g. "Supermarket"
+  staples_rules:      e.g. which items only come from a specific supplier
+
+TOOLS
+  calendar:           the calendar tool/connector to read availability
+  list_app:           (optional) a shared shopping-list app to push the list into
+  timezone/offset:    e.g. local offset for calendar queries
+```
+
+## Workflow
+
+Follow these steps in order. Propose the plan and iterate with the user **before** generating any files — people almost always tweak it.
+
+### 1. Establish the window
+- Get today's date from a time tool; don't assume it. Watch for the user being in a different timezone (e.g. on holiday).
+- Use the configured default window, or whatever the user states. If they say a day is "already handled", drop it.
+- Plan every evening meal, plus any configured weekend lunches / fixed meals. Add breakfasts only if mentioned.
+
+### 2. Check the calendar
+- Query the calendar across the window (use the correct local offset). Cover the whole range; split into multiple calls if needed.
+- Work out, **per meal, who is in** — all members, some, or just one. Flag any meal where only the children (or a single person) are home, or where someone is out, so the plan can adapt (e.g. an easy solo meal).
+- **Don't assume.** Only plan meals for people, never pets. Check who is actually in rather than guessing from routine.
+- Scan for special days that change a meal (birthdays, holidays, an event pulling people out). Raise them rather than silently ignoring.
+
+### 3. Pull preferences
+- Search past conversations/plans to retrieve recent menus and avoid repeating dishes. Don't re-establish preferences from scratch each time.
+
+### 4. Propose the plan
+Present a table: Day | Meal | Dish | Who's in. Then ask any genuine clarifying questions and let the user tweak. Keep adjusting until they confirm.
+
+Apply the configured diet, likes and dislikes. Lean on known store-cupboard/freezer items for easy nights and solo meals. Keep "easy" nights genuinely easy (busy evenings, someone's first day back at work, etc.).
+
+### 5. Generate the three outputs
+Only once the plan is confirmed. Produce all three (formats below), save the ICS and shopping list to the outputs directory, and present them. The shareable menu goes inline in the chat as a copyable block.
+
+When the user asks to **rejig** an existing plan, edit the saved ICS in place, re-present it, update the menu, and call out only the shopping-list changes rather than reprinting everything.
+
+## Dietary profiles
+
+Set `DIET.profile` and apply its rules silently unless a request overrides them. Add others as needed.
+
+**kosher** (example of a strict profile):
+- No pork, no shellfish; never combine milk and meat in one meal.
+- "Pareve" (neither meat nor dairy) matters: with a meat meal, desserts/sides must be pareve — including biscuits, baked goods, ice cream (use dairy-free), and pastry. Flag this where it's easy to get wrong.
+- Sabbath/festival breads (e.g. challah) for the relevant meals; ordinary bread otherwise.
+
+**vegetarian / halal / other**: encode the equivalent rules and the user's likes/dislikes in the config block.
+
+## Output formats
+
+### Shareable menu
+A bulleted list. Each line is the **day**, a colon, then a comma-separated list of dishes and sides. If a day has more than one meal, append the meal to the day (`Sat lunch`, `Sat dinner`, `Sun breakfast`). A day with a single meal is assumed to be dinner (just the day name). Lead with a title line, e.g. `Meal plan: 19-24 Jun`. Put it in a code block so it's easy to copy into a messaging app.
+
+**Example line:** `- Sat lunch: [main], [salad], [side], [dessert]`
+
+### ICS calendar file
+- One `VEVENT` per meal, using the configured meal times.
+- Floating local time (no `TZID`, no trailing `Z`): `DTSTART:20260619T170000`.
+- Double-check the **year and dates** — off-by-one dates and wrong year are the classic mistakes.
+- `SUMMARY` is the meal (optionally with a leading emoji); put who's in / notes in `DESCRIPTION`.
+- Save to the outputs directory as `meal-plan-<range>.ics`.
+
+### Shopping lists
+Save as a single markdown file (`shopping-list-<range>.md`), split into one section per configured supplier, with the supermarket section grouped by Produce / Chilled & dairy / Freezer / Ambient.
+
+Rules:
+- **Every item is a markdown checkbox** (`- [ ] item`) so the list is tappable and can be ticked off while shopping/adding to a basket.
+- List quantities. Add a short italic note where an item maps to a specific meal or needs a dietary check.
+- Add an **"Already have (no need to buy)"** section for store-cupboard/freezer items and anything already bought, rendered as **checked** boxes (`- [x]`).
+- Respect `staples_rules` (e.g. some items only come from a particular supplier).
+
+## Optional automation
+
+- **Shared shopping-list apps**: some have community APIs or MCP servers that allow adding items programmatically (typically via account login rather than an official token — treat as a convenience, not critical infrastructure). If such a tool is connected, push the finished list into it, preserving the supplier split via categories.
+- **Browser agents** can act inside a user's own logged-in session at a retailer to fill a basket from the list, supervised — useful where no ordering API exists. The user still reviews and checks out; an agent can pick the wrong product, which matters for dietary constraints.
+- **Ordering APIs**: major supermarkets generally do **not** offer public programmatic checkout. Plan for the list to be ordered/shopped by a human (optionally assisted by the above).
+
+## Notes
+- Keep tables for the plan; they scan well. Don't over-format the prose around the outputs.
+- The skill's value is in the per-meal "who's actually in" check plus consistent, ready-to-use outputs — preserve both.
