@@ -46,7 +46,7 @@ A worked **kosher** profile is included as an example of how to encode a strict 
 
 ## Automation notes
 
-These came out of figuring out how far the workflow can be pushed toward hands-off:
+These came out of figuring out how far the workflow can be pushed toward hands-off. Full setup steps for all of them live in [`INTEGRATIONS.md`](INTEGRATIONS.md).
 
 - **Shared shopping-list apps** (the kind where a couple share a live list across phones): some have unofficial/community APIs or MCP servers that let items be added programmatically. They usually work via account login rather than an official token, so treat them as a convenience rather than critical plumbing. With one connected, the skill can push the finished list straight into your shared list, keeping the supplier split as categories.
 - **Browser agents** can act inside your *own* logged-in session at a supermarket to fill a basket from the list, supervised. Handy where there's no ordering API — but you stay in the loop, because an agent can pick the wrong product, which matters when you have dietary constraints.
