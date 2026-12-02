@@ -48,7 +48,7 @@ TOOLS
 
 ## Workflow
 
-Follow these steps in order. Propose the plan and iterate with the user **before** generating any files — people almost always tweak it.
+Follow these steps in order. Propose a **draft menu** and iterate with the user **before** creating the WhatsApp message, shopping lists or calendar file — people almost always tweak it. Nothing is generated or pushed until the user explicitly approves the draft.
 
 ### 1. Establish the window
 - Get today's date from a time tool; don't assume it. Watch for the user being in a different timezone (e.g. on holiday).
@@ -64,13 +64,15 @@ Follow these steps in order. Propose the plan and iterate with the user **before
 ### 3. Pull preferences
 - Search past conversations/plans to retrieve recent menus and avoid repeating dishes. Don't re-establish preferences from scratch each time.
 
-### 4. Propose the plan
-Present a table: Day | Meal | Dish | Who's in. Then ask any genuine clarifying questions and let the user tweak. Keep adjusting until they confirm.
+### 4. Propose a draft menu
+Present a **draft menu** as a table: Day | Meal | Dish | Who's in, clearly labelled as a draft. Then ask any genuine clarifying questions and let the user tweak. Keep adjusting, re-posting the updated draft after each round of changes, until the user explicitly approves it ("looks good", "go ahead", "generate it").
+
+Do **not** treat answers to your clarifying questions, or a silent gap, as approval. If you are unsure whether the draft is approved, ask. State any assumptions (e.g. an item bought rather than cooked) in the draft so they can be corrected before anything is created.
 
 Apply the configured diet, likes and dislikes. Lean on known store-cupboard/freezer items for easy nights and solo meals. Keep "easy" nights genuinely easy (busy evenings, someone's first day back at work, etc.).
 
 ### 5. Generate the three outputs
-Only once the plan is confirmed. Produce all three (formats below), save the ICS and shopping list to the outputs directory, and present them. The shareable menu goes inline in the chat as a copyable block.
+Only once the user has explicitly approved the draft menu. Do not create the WhatsApp message, shopping lists or calendar file before then. Produce all three (formats below), save the ICS and shopping list to the outputs directory, and present them. The shareable menu goes inline in the chat as a copyable block.
 
 When the user asks to **rejig** an existing plan, edit the saved ICS in place, re-present it, update the menu, and call out only the shopping-list changes rather than reprinting everything.
 
