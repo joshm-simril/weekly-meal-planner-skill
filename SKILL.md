@@ -40,6 +40,9 @@ SUPPLIERS (shopping list is split into one section per supplier)
   supplier_3:         role + name, e.g. "Supermarket"
   staples_rules:      e.g. which items only come from a specific supplier
 
+RECIPE SOURCES
+  allowed_sources:    https://www.bbc.co.uk/food and https://www.bbcgoodfood.com/ ONLY
+
 TOOLS
   calendar:           the calendar tool/connector to read availability
   list_app:           (optional) a shared shopping-list app to push the list into
@@ -65,14 +68,16 @@ Follow these steps in order. Propose a **draft menu** and iterate with the user 
 - Search past conversations/plans to retrieve recent menus and avoid repeating dishes. Don't re-establish preferences from scratch each time.
 
 ### 4. Propose a draft menu
-Present a **draft menu** as a table: Day | Meal | Dish | Who's in, clearly labelled as a draft. Then ask any genuine clarifying questions and let the user tweak. Keep adjusting, re-posting the updated draft after each round of changes, until the user explicitly approves it ("looks good", "go ahead", "generate it").
+Present a **draft menu** as a table: Day | Meal | Dish | Recipe (link) | Who's in, clearly labelled as a draft.
+
+**Recipe sourcing (mandatory):** every recipe you suggest must be based on a real recipe from **https://www.bbc.co.uk/food** or **https://www.bbcgoodfood.com/**. Search or fetch those sites to find it; never invent a recipe or use any other site. Record the recipe title and its exact URL for each cooked dish. Apply the dietary profile when choosing (e.g. adapt or skip recipes that break it, and flag any adaptation). Simple non-recipe items (e.g. bought items, leftovers, store-cupboard assembly) need no link, but say so in the draft. **Cite the recipe title and link in the plan** (the draft menu and the final saved plan). Then ask any genuine clarifying questions and let the user tweak. Keep adjusting, re-posting the updated draft after each round of changes, until the user explicitly approves it ("looks good", "go ahead", "generate it").
 
 Do **not** treat answers to your clarifying questions, or a silent gap, as approval. If you are unsure whether the draft is approved, ask. State any assumptions (e.g. an item bought rather than cooked) in the draft so they can be corrected before anything is created.
 
 Apply the configured diet, likes and dislikes. Lean on known store-cupboard/freezer items for easy nights and solo meals. Keep "easy" nights genuinely easy (busy evenings, someone's first day back at work, etc.).
 
 ### 5. Generate the three outputs
-Only once the user has explicitly approved the draft menu. Do not create the WhatsApp message, shopping lists or calendar file before then. Produce all three (formats below), save the ICS and shopping list to the outputs directory, and present them. The shareable menu goes inline in the chat as a copyable block.
+Only once the user has explicitly approved the draft menu. Do not create the WhatsApp message, shopping lists or calendar file before then. Produce all three (formats below), save the ICS and shopping list to the outputs directory, and present them. The shareable menu goes inline in the chat as a copyable block. Recipe links are cited in the plan and the calendar, but **not** in the shareable (WhatsApp) menu.
 
 When the user asks to **rejig** an existing plan, edit the saved ICS in place, re-present it, update the menu, and call out only the shopping-list changes rather than reprinting everything.
 
@@ -90,7 +95,7 @@ Set `DIET.profile` and apply its rules silently unless a request overrides them.
 ## Output formats
 
 ### Shareable menu
-A bulleted list. Each line is the **day**, a colon, then a comma-separated list of dishes and sides. If a day has more than one meal, append the meal to the day (`Sat lunch`, `Sat dinner`, `Sun breakfast`). A day with a single meal is assumed to be dinner (just the day name). Lead with a title line, e.g. `Meal plan: 19-24 Jun`. Put it in a code block so it's easy to copy into a messaging app.
+A bulleted list. **Do not include recipe links or URLs here**; the WhatsApp message stays clean (dish names only). Each line is the **day**, a colon, then a comma-separated list of dishes and sides. If a day has more than one meal, append the meal to the day (`Sat lunch`, `Sat dinner`, `Sun breakfast`). A day with a single meal is assumed to be dinner (just the day name). Lead with a title line, e.g. `Meal plan: 19-24 Jun`. Put it in a code block so it's easy to copy into a messaging app.
 
 **Example line:** `- Sat lunch: [main], [salad], [side], [dessert]`
 
@@ -98,7 +103,7 @@ A bulleted list. Each line is the **day**, a colon, then a comma-separated list 
 - One `VEVENT` per meal, using the configured meal times.
 - Floating local time (no `TZID`, no trailing `Z`): `DTSTART:20260619T170000`.
 - Double-check the **year and dates** — off-by-one dates and wrong year are the classic mistakes.
-- `SUMMARY` is the meal (optionally with a leading emoji); put who's in / notes in `DESCRIPTION`.
+- `SUMMARY` is the meal (optionally with a leading emoji); put who's in / notes in `DESCRIPTION`. **Always include the recipe title and URL (BBC Food / BBC Good Food) in the `DESCRIPTION`** for each cooked dish, e.g. `Recipe: <title> - <url>`. Use escaped `\n` line breaks and fold long lines per RFC 5545.
 - Save to the outputs directory as `meal-plan-<range>.ics`.
 
 ### Shopping lists
