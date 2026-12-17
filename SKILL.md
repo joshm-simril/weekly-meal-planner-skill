@@ -110,6 +110,7 @@ A bulleted list. **Do not include recipe links or URLs here**; the WhatsApp mess
 Save as a single markdown file (`shopping-list-<range>.md`), split into one section per configured supplier, with the supermarket section grouped by Produce / Chilled & dairy / Freezer / Ambient.
 
 Rules:
+- **Ingredients come from the recipes, never invented.** Build the list by pulling the ingredients and quantities from each cited BBC Food / BBC Good Food recipe, scaled to the number of people eating. Do not add ingredients that aren't in a recipe; if you adapt a recipe (dietary swap, scaling), say so in an italic note. Sides or bought items outside a recipe must be listed in the approved draft.
 - **Every item is a markdown checkbox** (`- [ ] item`) so the list is tappable and can be ticked off while shopping/adding to a basket.
 - List quantities. Add a short italic note where an item maps to a specific meal or needs a dietary check.
 - Add an **"Already have (no need to buy)"** section for store-cupboard/freezer items and anything already bought, rendered as **checked** boxes (`- [x]`).
