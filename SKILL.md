@@ -54,6 +54,11 @@ BRAND RULES (learned from basket reviews — update after every order)
 RECIPE SOURCES
   allowed_sources:    https://www.bbc.co.uk/food and https://www.bbcgoodfood.com/ ONLY
 
+INVENTORY
+  list_app_lists:     named inventory lists in the shared list app, e.g.
+                      "Freezer, Kitchen", "Freezer, Utility Room" — unchecked
+                      items are stock already in the house
+
 TOOLS
   calendar:           the calendar tool/connector to read availability
   list_app:           (optional) a shared shopping-list app to push the list into
@@ -75,10 +80,15 @@ Follow these steps in order. Propose a **draft menu** and iterate with the user 
 - **Don't assume.** Only plan meals for people, never pets. Check who is actually in rather than guessing from routine.
 - Scan for special days that change a meal (birthdays, holidays, an event pulling people out). Raise them rather than silently ignoring.
 
-### 3. Pull preferences
+### 3. Read inventory before drafting
+- If INVENTORY lists are configured, read them (read-only) after the calendar check and before drafting. Unchecked items are stock already in the house — freezer contents, leftovers, bulk staples.
+- Build the draft menu *from* inventory first: prefer dishes that use stock, name defrost items with the day they need defrosting, and only put on the shopping list what the menu needs that is neither in inventory nor store-cupboard.
+- Flag near-misses: a menu item with no matching stock (e.g. burgers planned, only veggie burgers in freezer) is a question for the user, not a silent substitution.
+
+### 4. Pull preferences
 - Search past conversations/plans to retrieve recent menus and avoid repeating dishes. Don't re-establish preferences from scratch each time.
 
-### 4. Propose a draft menu
+### 5. Propose a draft menu
 Present a **draft menu** as a table: Day | Meal | Dish | Recipe (link) | Who's in, clearly labelled as a draft.
 
 **Recipe sourcing (mandatory):** every recipe you suggest must be based on a real recipe from **https://www.bbc.co.uk/food** or **https://www.bbcgoodfood.com/**. Search or fetch those sites to find it; never invent a recipe or use any other site. Record the recipe title and its exact URL for each cooked dish. Apply the dietary profile when choosing (e.g. adapt or skip recipes that break it, and flag any adaptation). Simple non-recipe items (e.g. bought items, leftovers, store-cupboard assembly) need no link, but say so in the draft. **Cite the recipe title and link in the plan** (the draft menu and the final saved plan). Then ask any genuine clarifying questions and let the user tweak. Keep adjusting, re-posting the updated draft after each round of changes, until the user explicitly approves it ("looks good", "go ahead", "generate it").
@@ -87,12 +97,12 @@ Do **not** treat answers to your clarifying questions, or a silent gap, as appro
 
 Apply the configured diet, likes and dislikes. Lean on known store-cupboard/freezer items for easy nights and solo meals. Keep "easy" nights genuinely easy (busy evenings, someone's first day back at work, etc.).
 
-### 5. Generate the three outputs
+### 6. Generate the three outputs
 Only once the user has explicitly approved the draft menu. Do not create the WhatsApp message, shopping lists or calendar file before then. Produce all three (formats below), save the ICS and shopping list to the outputs directory, and present them. The shareable menu goes inline in the chat as a copyable block. Recipe links are cited in the plan and the calendar, but **not** in the shareable (WhatsApp) menu.
 
 When the user asks to **rejig** an existing plan, edit the saved ICS in place, re-present it, update the menu, and call out only the shopping-list changes rather than reprinting everything.
 
-### 6. Ordering (optional, only when asked)
+### 7. Ordering (optional, only when asked)
 Turning the list into a supermarket basket is a separate, supervised step:
 
 - **Read the shared list first, change nothing yet.** Show the user what's on it. Shared-list items are shorthand written for people who share context the agent doesn't have ("basil" after a herb-drawer clear-out means *dried* basil; voice-assistant transcription mangles items too). Flag ambiguities — fresh vs dried, which person an item is for, vague entries ("stuff for salad", "party food for 30+") — rather than guessing. A sensible default the user has agreed: add the clear items, skip the vague ones, and report both lists.
@@ -102,6 +112,7 @@ Turning the list into a supermarket basket is a separate, supervised step:
 - **Verify dietary certification per product, not per category.** For a strict profile (e.g. kosher), check processed foods against the relevant authority's list (e.g. isitkosher.uk / KLBD) when unsure. Brand-level rules of thumb ("only X's biscuits are certified") are fallible — a quick list check beats memory, in both directions.
 - **Amending an existing order:** verify the slot and current basket first; don't create a new order or change slot/address/payment. Some supermarkets (Tesco included) only save amendments if you go **right through checkout to the final confirmation** — stopping at the basket loses the changes. Confirm the confirmation screen, order number, slot, estimated total and the amendment cut-off time, and report them.
 - **Unavailable items:** don't silently substitute a different product type (tablets vs liquid). Skip, report, and leave the item on the shared list.
+- **Close the inventory loop:** after delivery / the week runs, tick off inventory items used, so next week's draft starts from truthful stock.
 - **Close the loop:** after the order is saved, present the exact products/prices added (screenshots of the basket work well) for the user's assessment, check off **only** the items actually added in the shared list, and fold every correction into BRAND RULES / config so the next order starts smarter. Expect a few rounds of fine-tuning; that's the system working, not failing.
 
 ## Dietary profiles
@@ -137,7 +148,7 @@ Rules:
 - **Ingredients come from the recipes, never invented.** Build the list by pulling the ingredients and quantities from each cited BBC Food / BBC Good Food recipe, scaled to the number of people eating. Do not add ingredients that aren't in a recipe; if you adapt a recipe (dietary swap, scaling), say so in an italic note. Sides or bought items outside a recipe must be listed in the approved draft.
 - **Every item is a markdown checkbox** (`- [ ] item`) so the list is tappable and can be ticked off while shopping/adding to a basket.
 - List quantities. Add a short italic note where an item maps to a specific meal or needs a dietary check.
-- Add an **"Already have (no need to buy)"** section for store-cupboard/freezer items and anything already bought, rendered as **checked** boxes (`- [x]`).
+- Split the list three ways: **buy**, **already have** (from inventory, checked), and **defrost-and-use** (inventory item + defrost day). Add an **"Already have (no need to buy)"** section for store-cupboard/freezer items and anything already bought, rendered as **checked** boxes (`- [x]`).
 - Respect `staples_rules` (e.g. some items only come from a particular supplier).
 
 ## Optional automation
