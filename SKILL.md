@@ -40,6 +40,17 @@ SUPPLIERS (shopping list is split into one section per supplier)
   supplier_3:         role + name, e.g. "Supermarket"
   staples_rules:      e.g. which items only come from a specific supplier
 
+BRAND RULES (learned from basket reviews — update after every order)
+  default_brand:      e.g. supermarket own-brand for stock ingredients
+  avoid_brands:       e.g. budget fresh-produce lines the household finds poor quality
+  tier:               e.g. rarely the luxury/deluxe version
+  exceptions:         per-category overrides, e.g. "toilet roll: <brand/pack>",
+                      "tissues: <brand/multipack>", "dips: <preferred brand>"
+  certified_only:     categories where only named brands meet the dietary
+                      profile, e.g. "frozen chips/fries: <brand> only"
+  bulk_staples:       e.g. "pasta: largest bag — we eat a lot of it"
+  per_person:         e.g. "chocolate milk is for <child>: dairy-free version"
+
 RECIPE SOURCES
   allowed_sources:    https://www.bbc.co.uk/food and https://www.bbcgoodfood.com/ ONLY
 
@@ -81,6 +92,16 @@ Only once the user has explicitly approved the draft menu. Do not create the Wha
 
 When the user asks to **rejig** an existing plan, edit the saved ICS in place, re-present it, update the menu, and call out only the shopping-list changes rather than reprinting everything.
 
+### 6. Ordering (optional, only when asked)
+Turning the list into a supermarket basket is a separate, supervised step:
+
+- **Read the shared list first, change nothing yet.** Show the user what's on it. Shared-list items are shorthand written for people who share context the agent doesn't have ("basil" after a herb-drawer clear-out means *dried* basil; voice-assistant transcription mangles items too). Flag ambiguities — fresh vs dried, which person an item is for, vague entries ("stuff for salad", "party food for 30+") — rather than guessing. A sensible default the user has agreed: add the clear items, skip the vague ones, and report both lists.
+- **Apply BRAND RULES, then previous orders.** If unsure about brand or size, the household's previous orders/favourites are the best guide to what they actually buy.
+- **Verify dietary certification per product, not per category.** For a strict profile (e.g. kosher), check processed foods against the relevant authority's list (e.g. isitkosher.uk / KLBD) when unsure. Brand-level rules of thumb ("only X's biscuits are certified") are fallible — a quick list check beats memory, in both directions.
+- **Amending an existing order:** verify the slot and current basket first; don't create a new order or change slot/address/payment. Some supermarkets (Tesco included) only save amendments if you go **right through checkout to the final confirmation** — stopping at the basket loses the changes. Confirm the confirmation screen, order number, slot, estimated total and the amendment cut-off time, and report them.
+- **Unavailable items:** don't silently substitute a different product type (tablets vs liquid). Skip, report, and leave the item on the shared list.
+- **Close the loop:** after the order is saved, present the exact products/prices added (screenshots of the basket work well) for the user's assessment, check off **only** the items actually added in the shared list, and fold every correction into BRAND RULES / config so the next order starts smarter. Expect a few rounds of fine-tuning; that's the system working, not failing.
+
 ## Dietary profiles
 
 Set `DIET.profile` and apply its rules silently unless a request overrides them. Add others as needed.
@@ -89,6 +110,7 @@ Set `DIET.profile` and apply its rules silently unless a request overrides them.
 - No pork, no shellfish; never combine milk and meat in one meal.
 - "Pareve" (neither meat nor dairy) matters: with a meat meal, desserts/sides must be pareve — including biscuits, baked goods, ice cream (use dairy-free), and pastry. Flag this where it's easy to get wrong.
 - Sabbath/festival breads (e.g. challah) for the relevant meals; ordinary bread otherwise.
+- Processed foods need certification: check unsure items against the KLBD list (isitkosher.uk). Some categories are effectively single-brand (e.g. frozen chips/fries); record those in BRAND RULES `certified_only` as you learn them, and re-check rather than trusting memory.
 
 **vegetarian / halal / other**: encode the equivalent rules and the user's likes/dislikes in the config block.
 
@@ -119,7 +141,7 @@ Rules:
 ## Optional automation
 
 - **Shared shopping-list apps**: some have community APIs or MCP servers that allow adding items programmatically (typically via account login rather than an official token — treat as a convenience, not critical infrastructure). If such a tool is connected, push the finished list into it, preserving the supplier split via categories.
-- **Browser agents** can act inside a user's own logged-in session at a retailer to fill a basket from the list, supervised — useful where no ordering API exists. The user still reviews and checks out; an agent can pick the wrong product, which matters for dietary constraints.
+- **Browser agents** can act inside a user's own logged-in session at a retailer to fill a basket from the list, supervised — useful where no ordering API exists. The user reviews the exact products chosen; an agent can pick the wrong product, which matters for dietary constraints. See step 6 (Ordering) for the amend-and-checkout-to-save pattern and the review loop that turns corrections into brand rules.
 - **Ordering APIs**: major supermarkets generally do **not** offer public programmatic checkout. Plan for the list to be ordered/shopped by a human (optionally assisted by the above).
 
 ## Notes
