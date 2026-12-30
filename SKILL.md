@@ -54,6 +54,17 @@ BRAND RULES (learned from basket reviews — update after every order)
 RECIPE SOURCES
   allowed_sources:    https://www.bbc.co.uk/food and https://www.bbcgoodfood.com/ ONLY
 
+USUALS (regulars replenished on a cadence — derive from recent orders, review monthly)
+  weekly:             e.g. milk, soft fruit, hard fruit, bread, salad veg,
+                      yoghurt, potatoes, snacks
+  fortnightly:        e.g. plant milk, cheese, chips, eggs, fabric conditioner
+  monthly:            e.g. pasta, tomato sauce, juice, squash, tissues,
+                      toilet roll
+  check_rule:         at draft time, walk the Usuals whose cadence is due
+                      this week; add to shopping list unless inventory/store
+                      cupboard already covers it; flag, don't assume, for
+                      monthly items (check stock first)
+
 INVENTORY
   list_app_lists:     named inventory lists in the shared list app, e.g.
                       "Freezer, Kitchen", "Freezer, Utility Room" — unchecked
@@ -88,7 +99,12 @@ Follow these steps in order. Propose a **draft menu** and iterate with the user 
 ### 4. Pull preferences
 - Search past conversations/plans to retrieve recent menus and avoid repeating dishes. Don't re-establish preferences from scratch each time.
 
-### 5. Propose a draft menu
+### 5. Check the Usuals
+- Walk USUALS by cadence: weekly items every plan, fortnightly every other, monthly when due (track last-bought date if known).
+- A usual is only skipped if inventory/store-cupboard clearly covers it, or the user says so. Monthly/bulk items: check stock before re-adding — buying a second 3kg pasta bag is the failure mode.
+- Derive/refresh the Usuals list from recent order receipts: items in every order = weekly, ~half = fortnightly, once in a month of orders = monthly/seasonal. Note amendments may not appear on receipts.
+
+### 6. Propose a draft menu
 Present a **draft menu** as a table: Day | Meal | Dish | Recipe (link) | Who's in, clearly labelled as a draft.
 
 **Recipe sourcing (mandatory):** every recipe you suggest must be based on a real recipe from **https://www.bbc.co.uk/food** or **https://www.bbcgoodfood.com/**. Search or fetch those sites to find it; never invent a recipe or use any other site. Record the recipe title and its exact URL for each cooked dish. Apply the dietary profile when choosing (e.g. adapt or skip recipes that break it, and flag any adaptation). Simple non-recipe items (e.g. bought items, leftovers, store-cupboard assembly) need no link, but say so in the draft. **Cite the recipe title and link in the plan** (the draft menu and the final saved plan). Then ask any genuine clarifying questions and let the user tweak. Keep adjusting, re-posting the updated draft after each round of changes, until the user explicitly approves it ("looks good", "go ahead", "generate it").
@@ -97,12 +113,12 @@ Do **not** treat answers to your clarifying questions, or a silent gap, as appro
 
 Apply the configured diet, likes and dislikes. Lean on known store-cupboard/freezer items for easy nights and solo meals. Keep "easy" nights genuinely easy (busy evenings, someone's first day back at work, etc.).
 
-### 6. Generate the three outputs
+### 7. Generate the three outputs
 Only once the user has explicitly approved the draft menu. Do not create the WhatsApp message, shopping lists or calendar file before then. Produce all three (formats below), save the ICS and shopping list to the outputs directory, and present them. The shareable menu goes inline in the chat as a copyable block. Recipe links are cited in the plan and the calendar, but **not** in the shareable (WhatsApp) menu.
 
 When the user asks to **rejig** an existing plan, edit the saved ICS in place, re-present it, update the menu, and call out only the shopping-list changes rather than reprinting everything.
 
-### 7. Ordering (optional, only when asked)
+### 8. Ordering (optional, only when asked)
 Turning the list into a supermarket basket is a separate, supervised step:
 
 - **Read the shared list first, change nothing yet.** Show the user what's on it. Shared-list items are shorthand written for people who share context the agent doesn't have ("basil" after a herb-drawer clear-out means *dried* basil; voice-assistant transcription mangles items too). Flag ambiguities — fresh vs dried, which person an item is for, vague entries ("stuff for salad", "party food for 30+") — rather than guessing. A sensible default the user has agreed: add the clear items, skip the vague ones, and report both lists.
